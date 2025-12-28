@@ -104,7 +104,7 @@ void BodenSensor::computeClosestLineToCenter() {
     line.progress = 1.0;
     const double x = _sensorPositions[activeSensorIndices[0]].x;
     const double y = _sensorPositions[activeSensorIndices[0]].y;
-    line.rot = static_cast<float>(std::atan2(y, x) + M_PI_2) *180.0f / static_cast<float>(M_PI);
+    line.rot = static_cast<int>(static_cast<float>(std::atan2(y, x) + M_PI_2) *180.0f / static_cast<float>(M_PI));
     if (line.rot < 0) line.rot += 360.0f; // untested
     return;
   }
@@ -143,7 +143,7 @@ void BodenSensor::computeClosestLineToCenter() {
     if (diff > 180.0) diff -= 360.0;
     if (diff < -180.0) diff += 360.0;
 
-    line.rot = static_cast<float>(angle2 + diff / 2.0);
+    line.rot = static_cast<int>(angle2 + diff / 2.0);
 
     line.rot -= 45.0;
 
@@ -153,17 +153,18 @@ void BodenSensor::computeClosestLineToCenter() {
 }
 
 void BodenSensor::updateLine() {
-  const float lastRotSave = line.rot;
+  const int lastRotSave = line.rot;
 
   computeClosestLineToCenter();
+  static boolean state = false;
 
   if (lastRotSave == -1) { // catch line not detected to prevent insta jump
     line.crossedMid = false;
+    state = true;
     return;
   }
-  static boolean state = false;
 
-  float diff = lastRotSave - line.rot;
+  int diff = lastRotSave - line.rot;
 
   if (diff > 180) diff -= 360.0f;
   else if (diff < -180) diff += 360.0f;

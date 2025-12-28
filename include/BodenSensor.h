@@ -7,7 +7,7 @@
 class BodenSensor {
 public:
     struct Line {
-        float rot;
+        int rot;
         int progress;
         bool crossedMid;
     };
